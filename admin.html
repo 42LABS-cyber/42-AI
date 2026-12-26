@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#05090f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="42 Admin"><meta name="description" content="Private 42 AI administration control center.">
-<link rel="manifest" href="/admin.webmanifest"><link rel="icon" href="/favicon.svg">
+<meta name="theme-color" content="#05090f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="42 Admin">
+<meta name="description" content="Private 42 AI administration control center.">
+<link rel="manifest" href="/admin.webmanifest?v=2"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/favicon.svg">
 <title>42 AI · Admin Control Center</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -24,5 +25,5 @@
 <section id="packs" class="view hidden"><div class="heading"><h1>TOKEN <span>PACKS.</span></h1><p class="muted">Set the points and EcoCash price customers can purchase. Prices were left for you to define.</p></div><div class="card"><h3 id="packFormTitle">CREATE TOKEN PACK</h3><form id="packForm"><input id="packId" type="hidden"><div class="row"><div class="field"><label>PACK NAME</label><input id="packName" required placeholder="Starter"></div><div class="field"><label>TOKEN POINTS</label><input id="packPoints" type="number" min="1" required placeholder="100"></div></div><div class="row"><div class="field"><label>PRICE</label><input id="packAmount" type="number" min="0.01" step="0.01" required placeholder="5"></div><div class="field"><label>CURRENCY</label><select id="packCurrency"><option>USD</option><option>ZiG</option></select></div></div><button class="primary">SAVE TOKEN PACK</button><button type="button" id="packCancel">CLEAR</button></form></div><div id="packList" class="cards" style="margin-top:14px"></div></section>
 </main></div>
 </div><div id="toast" class="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/admin.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/admin.js?v=install-fix-2" defer></script>
 </body></html>
