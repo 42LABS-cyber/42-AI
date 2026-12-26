@@ -2,11 +2,11 @@
 
 const $ = (id) => document.getElementById(id);
 
-const KEY = "procode_api";
-const CHATS = "procode_chats";
-const COUNT = "procode_count";
-const PLAN = "procode_plan";
-const MODEL_PREFERENCES = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-1.5-flash"];
+const KEY = "42_api";
+const CHATS = "42_chats";
+const COUNT = "42_count";
+const PLAN = "42_plan";
+const MODEL = "gemini-3.5-flash-lite"; 
 let resolvedModel = "";
 let resolvedModelKey = "";
 
@@ -51,7 +51,7 @@ async function resolveGeminiModel(key) {
 }
 
 const SYSTEM =
-  "You are ProCode AI, a friendly expert coding assistant created by ProCode. Help users build websites, apps, fix bugs, and explain code simply with examples.";
+  "You are 42 AI, a friendly expert coding assistant created by 42. Help users build websites, apps, fix bugs, and explain code simply with examples.";
 
 let chats = [];
 let current = null;
