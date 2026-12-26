@@ -6,8 +6,49 @@ const KEY = "procode_api";
 const CHATS = "procode_chats";
 const COUNT = "procode_count";
 const PLAN = "procode_plan";
-const MODEL = "gemini-2.5-flash";
-const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+const MODEL_PREFERENCES = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-1.5-flash"];
+let resolvedModel = "";
+let resolvedModelKey = "";
+
+async function resolveGeminiModel(key) {
+  if (resolvedModel && resolvedModelKey === key) return resolvedModel;
+
+  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models", {
+    method: "GET",
+    headers: { "x-goog-api-key": key }
+  });
+  const bodyText = await response.text();
+  let data;
+  try {
+    data = JSON.parse(bodyText);
+  } catch {
+    throw new Error("Google did not return a readable model list. Check your internet connection and Gemini API key.");
+  }
+
+  if (!response.ok) {
+    const detail = data.error?.message || "Unable to list Gemini models.";
+    if (response.status === 401 || response.status === 403) {
+      throw new Error("Google rejected this API key or it lacks permission to use the Gemini API. Create/check the key in Google AI Studio and ensure the Generative Language API is enabled. Details: " + detail);
+    }
+    throw new Error("Could not check which Gemini models this API key can use (" + response.status + "). " + detail);
+  }
+
+  const available = (data.models || [])
+    .filter(model => (model.supportedGenerationMethods || []).includes("generateContent"))
+    .map(model => String(model.name || "").replace(/^models\//, ""));
+
+  const selected = MODEL_PREFERENCES.find(name => available.includes(name))
+    || available.find(name => /gemini.*flash/i.test(name))
+    || available.find(name => /gemini/i.test(name));
+
+  if (!selected) {
+    throw new Error("This API key has no Gemini model available for generateContent. Check Google AI Studio, API access, and project restrictions.");
+  }
+
+  resolvedModel = selected;
+  resolvedModelKey = key;
+  return selected;
+}
 
 const SYSTEM =
   "You are ProCode AI, a friendly expert coding assistant created by ProCode. Help users build websites, apps, fix bugs, and explain code simply with examples.";
@@ -284,7 +325,7 @@ function getErrorMessage(status, message) {
   const lower = String(message || "").toLowerCase();
   if (status === 400) return "Invalid request. Please try a shorter or different message.";
   if (status === 401 || status === 403) return "Your API key is invalid, restricted, or does not have permission. Check your Gemini API key.";
-  if (status === 404) return "The Gemini model was not found or is unavailable for your API key.";
+  if (status === 404) return "Google could not find a Gemini model for this request. 42 AI now checks the models available to your API key before sending a message. If this continues, check API access in Google AI Studio.";
   if (status === 429) return "Gemini API quota or rate limit reached. Check your Google AI Studio quota.";
   if (status >= 500) return "Google Gemini servers are temporarily unavailable. Please try again.";
   if (lower.includes("failed to fetch")) return "Network error. Check your internet connection and try again.";
@@ -336,7 +377,9 @@ async function sendMessage(text) {
         parts: [{ text: message.text }]
       }));
 
-    const response = await fetch(API_URL, {
+    const model = await resolveGeminiModel(key);
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+    const response = await fetch(apiUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -380,7 +423,7 @@ async function sendMessage(text) {
       : (error.message || "An unexpected error occurred.");
     addMessage("ai", "Sorry, I couldn't complete that request.\n\nError: " + message);
     if (!paid) localStorage.setItem(COUNT, String(previousCount));
-    console.error("ProCode AI API error:", error);
+    console.error("42 AI API error:", error);
   } finally {
     clearTimeout(timeout);
     busy = false;
