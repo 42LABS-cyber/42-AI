@@ -19,7 +19,8 @@ $("packCancel").addEventListener("click",()=>{$("packForm").reset();$("packId").
 $("adminLogin").addEventListener("submit",async e=>{e.preventDefault();$("loginMessage").textContent="Checking administrator account…";try{const {error}=await sb.auth.signInWithPassword({email:$("adminEmail").value.trim(),password:$("adminPassword").value});if(error)throw error;const {data:{session}}=await sb.auth.getSession();sessionUser=session?.user;await load();showApp(true);showView("overview")}catch(err){$("loginMessage").textContent=err.message;await sb.auth.signOut()}});
 $("adminSignOut").addEventListener("click",async()=>{await sb.auth.signOut();sessionUser=null;showApp(false)});
 async function restore(){const {data:{session}}=await sb.auth.getSession();if(!session){showApp(false);return}sessionUser=session.user;try{await load();showApp(true)}catch(e){showApp(false);$("loginMessage").textContent=e.message;await sb.auth.signOut()}}
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e});
-$("adminInstall").addEventListener("click",async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null}else toast("Use your browser menu and choose Install app / Add to Home screen.")});
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("adminInstall").textContent="INSTALL ADMIN APP";});
+window.addEventListener("appinstalled",()=>{installPrompt=null;$("adminInstall").textContent="ADMIN APP INSTALLED";toast("42 Admin installed successfully")});
+$("adminInstall").addEventListener("click",async()=>{if(installPrompt){installPrompt.prompt();const choice=await installPrompt.userChoice;installPrompt=null;if(choice?.outcome==="accepted")toast("Installing 42 Admin…");else toast("Installation was cancelled.")}else{toast("Open this page in Chrome, tap ⋮, then choose Install app or Add to Home screen.") }});
+if("serviceWorker" in navigator)window.addEventListener("load",async()=>{try{await navigator.serviceWorker.register("/sw.js?v=42-admin-pwa-2",{scope:"/"});await navigator.serviceWorker.ready}catch(e){console.error("Admin PWA service worker:",e)}});
 restore();sb.auth.onAuthStateChange(()=>setTimeout(restore,0));
