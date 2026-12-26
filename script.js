@@ -1,7 +1,7 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const KEY="42_api", CHATS="42_chats", COUNT="42_count", PLAN="42_plan", PROJECTS="42_projects";
-const MODEL_PREFERENCES=["gemini-2.5-flash","gemini-2.0-flash","gemini-2.0-flash-lite","gemini-3-flash-preview","gemini-3.1-flash-lite-preview"];
+const MODEL = "gemini-3.5-flash-lite";
 let resolvedModel="",resolvedModelKey="",chats=[],current=null,busy=false,toastTimer=null,projects=[];
 function readJSON(key,fallback){try{return JSON.parse(localStorage.getItem(key)||"null")??fallback}catch{return fallback}}
 function save(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(e){toast("Browser storage is full. Export your data and clear older items.")}}
