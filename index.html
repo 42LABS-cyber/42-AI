@@ -1,423 +1,95 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080b12">
-  <meta name="description" content="ProCode AI - Your personal AI coding assistant">
-  <title>ProCode AI</title>
-
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="style.css">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05090f"><meta name="description" content="42 AI — an intelligent coding and creation studio.">
+<title>42 AI — Create Beyond Limits</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=42">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=42-rimuru">
 </head>
-
 <body>
-
-<div class="app">
-
-  <!-- SIDEBAR -->
-  <aside class="sidebar" id="sidebar">
-
-    <a class="brand" href="#" data-page="chat">
-      <span class="logo">&lt;/&gt;</span>
-      ProCode <b>AI</b>
-    </a>
-
-    <button id="newChat" class="new-chat">＋ New Chat</button>
-
-    <nav>
-      <button class="nav active" data-page="chat">✦ AI Chat</button>
-      <button class="nav" data-page="features">⚡ Features</button>
-      <button class="nav" data-page="subscription">♛ Subscription</button>
-      <button class="nav" data-page="settings">⚙ Settings</button>
-      <button class="nav" data-page="contact">✉ Contact Owner</button>
-    </nav>
-
-    <h4>RECENT CHATS</h4>
-    <div id="history"></div>
-
-    <div class="owner">
-      🟢 ProCode
-      <small>App Owner</small>
+<div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="#" data-page="chat"><span class="brand-mark">42</span><span><b>42</b> AI<small>RIMURU SYSTEM</small></span></a>
+  <button class="new-chat" id="newChat"><span>＋</span> New session</button>
+  <div class="nav-label">WORKSPACE</div>
+  <nav>
+    <button class="nav active" data-page="chat"><span>✧</span> AI Studio</button>
+    <button class="nav" data-page="features"><span>◈</span> Capabilities</button>
+    <button class="nav" data-page="vault"><span>▤</span> Project Vault</button>
+    <button class="nav" data-page="subscription"><span>♢</span> Access plans</button>
+    <button class="nav" data-page="settings"><span>⚙</span> Control room</button>
+    <button class="nav" data-page="contact"><span>✦</span> About 42</button>
+  </nav>
+  <div class="nav-label recent-label">RECENT SESSIONS</div><div id="history" class="history"></div>
+  <div class="sidebar-bottom"><span class="online-dot"></span><span>42 CORE ONLINE</span><small>Created by 42</small></div>
+</aside>
+<main class="main">
+<header class="topbar">
+  <button id="menu" class="icon-button menu-button" aria-label="Open navigation">☰</button>
+  <div class="breadcrumb"><span>42 AI</span><i>/</i><b id="pageTitle">AI Studio</b></div>
+  <div class="top-actions"><span class="model-pill"><span class="online-dot"></span> GEMINI LINK</span><button id="theme" class="icon-button" title="Toggle appearance">◐</button></div>
+</header>
+<section id="chat" class="page active">
+  <div id="welcome" class="hero">
+    <div class="hero-orbit orbit-a"></div><div class="hero-orbit orbit-b"></div>
+    <div class="hero-emblem"><div class="emblem-ring"></div><div class="emblem-core">42</div><span class="spark spark-a">✦</span><span class="spark spark-b">✧</span><span class="spark spark-c">❖</span></div>
+    <div class="eyebrow"><span></span> THE NEXT EVOLUTION OF INTELLIGENCE <span></span></div>
+    <h1>CREATE BEYOND<br><span>LIMITS.</span></h1>
+    <p class="hero-copy">Your ideas. Your code. Your universe.<br>Build websites, apps and digital experiences with 42 AI.</p>
+    <div class="hero-actions"><button class="primary-button" id="start">ENTER AI STUDIO <span>↗</span></button><span class="hero-note">POWERED BY GEMINI · BUILT BY 42</span></div>
+    <div class="prompt-grid">
+      <button class="prompt-card" data-prompt="Build a premium responsive website with HTML, CSS and JavaScript."><span>⌘</span><b>Build a website</b><small>Turn an idea into a live-ready interface</small><i>↗</i></button>
+      <button class="prompt-card" data-prompt="Review this code, find the bugs and provide a corrected version."><span>⌁</span><b>Debug code</b><small>Find issues and craft clean solutions</small><i>↗</i></button>
+      <button class="prompt-card" data-prompt="Teach me JavaScript from beginner to advanced with examples and exercises."><span>◇</span><b>Learn to code</b><small>Understand concepts step by step</small><i>↗</i></button>
+      <button class="prompt-card" data-prompt="Create a polished interactive browser game using HTML, CSS and JavaScript."><span>✧</span><b>Create a game</b><small>Bring interactive worlds to life</small><i>↗</i></button>
     </div>
-
-  </aside>
-
-  <!-- MAIN -->
-  <main>
-
-    <header>
-      <button id="menu" aria-label="Open menu">☰</button>
-      <strong id="pageTitle">AI Chat</strong>
-      <button id="theme">☀ Light Mode</button>
-    </header>
-
-    <!-- CHAT PAGE -->
-    <section id="chat" class="page active">
-
-      <div id="welcome" class="welcome">
-
-        <span class="tag">YOUR PERSONAL AI CODING ASSISTANT</span>
-
-        <h1>
-          Build. Code. Create<br>
-          <span>with ProCode AI</span>
-        </h1>
-
-        <p>
-          Build websites, create apps, fix bugs and learn programming with AI.
-        </p>
-
-        <div class="prompts">
-          <button data-prompt="Build a modern responsive website using HTML, CSS and JavaScript.">
-            ⌘ Build a website
-          </button>
-
-          <button data-prompt="Help me debug and fix my code.">
-            ⚒ Fix my code
-          </button>
-
-          <button data-prompt="Explain Python programming with examples.">
-            🐍 Explain Python
-          </button>
-
-          <button data-prompt="Create an interactive browser game using HTML, CSS and JavaScript.">
-            🎮 Create a game
-          </button>
-        </div>
-
-        <button class="primary" id="start">
-          Start Coding →
-        </button>
-
-      </div>
-
-      <!-- CHAT BOX -->
-      <div id="chatBox" hidden>
-
-        <div id="messages"></div>
-
-        <div id="typing" hidden>
-          ProCode AI is thinking...
-        </div>
-
-        <form id="chatForm">
-
-          <textarea
-            id="userInput"
-            placeholder="Message ProCode AI..."
-            rows="2"
-            required
-          ></textarea>
-
-          <div class="input-bottom">
-            <span id="usage">0 / 20 messages</span>
-
-            <button class="primary" id="send" type="submit">
-              ➤ Send
-            </button>
-          </div>
-
-        </form>
-
-        <small class="disclaimer">
-          AI can make mistakes. Review generated code before use.
-        </small>
-
-      </div>
-
-    </section>
-
-    <!-- FEATURES PAGE -->
-    <section id="features" class="page">
-
-      <h1>Powerful <span>Features</span></h1>
-
-      <div class="grid">
-
-        <article>
-          ⌘
-          <h3>Code Generation</h3>
-          <p>Generate HTML, CSS, JavaScript and Python.</p>
-        </article>
-
-        <article>
-          ⚒
-          <h3>Smart Debugging</h3>
-          <p>Find and fix programming errors.</p>
-        </article>
-
-        <article>
-          ⚡
-          <h3>Website Building</h3>
-          <p>Create modern responsive websites.</p>
-        </article>
-
-        <article>
-          🎮
-          <h3>Game Development</h3>
-          <p>Build interactive browser games.</p>
-        </article>
-
-        <article>
-          📚
-          <h3>Learn Programming</h3>
-          <p>Understand code with simple explanations.</p>
-        </article>
-
-        <article>
-          💡
-          <h3>Creative Ideas</h3>
-          <p>Turn ideas into real projects.</p>
-        </article>
-
-      </div>
-
-      <button class="primary" data-page="chat">
-        Start Coding →
-      </button>
-
-    </section>
-
-    <!-- SUBSCRIPTION PAGE -->
-    <section id="subscription" class="page">
-
-      <h1>Choose Your <span>Plan</span></h1>
-
-      <p>Upgrade your coding experience.</p>
-
-      <div class="usage-card">
-
-        <h3 id="currentPlan">Free Trial</h3>
-
-        <p id="usageDetail">20 free messages</p>
-
-        <progress id="progress" value="0" max="20"></progress>
-
-      </div>
-
-      <div class="grid plans">
-
-        <article>
-          <h2>Free Trial</h2>
-          <h1>$0</h1>
-          <p>20 free messages</p>
-          <button disabled>Current Plan</button>
-        </article>
-
-        <article>
-          <h2>Weekly Plan</h2>
-          <h1>$1</h1>
-          <p>7 days access</p>
-          <button class="primary" data-plan="Weekly Plan">
-            Choose Weekly
-          </button>
-        </article>
-
-        <article>
-          <h2>Monthly Plan</h2>
-          <h1>$3</h1>
-          <p>30 days access</p>
-          <button class="primary" data-plan="Monthly Plan">
-            Choose Monthly
-          </button>
-        </article>
-
-      </div>
-
-      <p>Payment method: <b>EcoCash ONLY</b></p>
-
-    </section>
-
-    <!-- SETTINGS PAGE -->
-    <section id="settings" class="page">
-
-      <h1>App <span>Settings</span></h1>
-
-      <article>
-
-        <h3>🔑 Gemini API Key</h3>
-
-        <p>Paste your API Key here.</p>
-
-        <div class="api-row">
-
-          <input
-            id="apiKey"
-            type="password"
-            placeholder="Paste your Gemini API key"
-            autocomplete="off"
-          >
-
-          <button id="showKey" type="button">Show</button>
-
-        </div>
-
-        <button class="primary" id="saveKey" type="button">
-          Save API Key
-        </button>
-
-        <button id="removeKey" type="button">
-          Remove Key
-        </button>
-
-        <p id="apiStatus">No API key configured</p>
-
-      </article>
-
-      <article>
-
-        <h3>🎨 Appearance</h3>
-
-        <button id="settingsTheme" type="button">
-          Toggle Dark / Light Mode
-        </button>
-
-      </article>
-
-      <article>
-
-        <h3>💾 Chat History</h3>
-
-        <button id="clearHistory" type="button">
-          Clear All Chats
-        </button>
-
-      </article>
-
-    </section>
-
-    <!-- CONTACT PAGE -->
-    <section id="contact" class="page">
-
-      <div class="contact">
-
-        <div class="logo big">&lt;/&gt;</div>
-
-        <h1>Meet <span>ProCode</span></h1>
-
-        <p>Creator and owner of ProCode AI.</p>
-
-        <article>
-          <b>OWNER</b>
-          <p>ProCode</p>
-        </article>
-
-        <article>
-          <b>WHATSAPP</b>
-          <p>+263 781 728 008</p>
-        </article>
-
-        <a
-          class="primary link"
-          href="https://wa.me/263781728008"
-          target="_blank"
-          rel="noopener"
-        >
-          Contact Owner on WhatsApp
-        </a>
-
-        <a
-          class="secondary link"
-          href="https://whatsapp.com/channel/0029VbEhjGyDZ4LixZWP4d1e"
-          target="_blank"
-          rel="noopener"
-        >
-          Follow AI CODER Channel for Updates
-        </a>
-
-      </div>
-
-    </section>
-
-    <footer>
-      © <span id="currentYear">2026</span> ProCode AI · Created by ProCode
-    </footer>
-
-  </main>
-
-</div>
-
-<!-- PAYMENT POPUP -->
-<div id="paymentModal" class="modal" hidden>
-
-  <div class="modal-card">
-
-    <button id="closeModal" class="close" aria-label="Close">
-      ×
-    </button>
-
-    <h2>♛ Subscribe to ProCode AI</h2>
-
-    <p id="paymentMessage">
-      Choose a plan to continue chatting.
-    </p>
-
-    <select id="paymentPlan">
-
-      <option value="Weekly Plan">
-        Weekly - $1 USD
-      </option>
-
-      <option value="Monthly Plan">
-        Monthly - $3 USD
-      </option>
-
-    </select>
-
-    <h3>EcoCash ONLY</h3>
-
-    <p>
-      Send payment to EcoCash number:
-      <b>263781728008</b>,
-      Name: <b>ProCode</b>.
-      After paying, send screenshot on WhatsApp to activate.
-    </p>
-
-    <button id="copyNumber" type="button">
-      Copy EcoCash Number
-    </button>
-
-    <a
-      class="primary link"
-      href="https://wa.me/263781728008"
-      target="_blank"
-      rel="noopener"
-    >
-      Send Screenshot on WhatsApp
-    </a>
-
-    <small>
-      Subscription activates after owner verification.
-    </small>
-
   </div>
-
+  <div id="chatBox" class="chat-panel" hidden>
+    <div class="chat-heading"><div><span class="eyebrow-mini">42 INTELLIGENCE ENGINE</span><h2>AI Studio</h2></div><span class="secure-tag">● PRIVATE SESSION</span></div>
+    <div id="messages" class="messages"></div><div id="typing" class="typing" hidden><span></span><span></span><span></span> 42 is thinking</div>
+    <form id="chatForm" class="composer"><textarea id="userInput" rows="2" placeholder="Ask 42 to build, explain, debug or create..." required></textarea><div class="composer-bottom"><span id="usage">0 / 20 free messages</span><button class="send-button" id="send" type="submit">SEND <span>↑</span></button></div></form>
+    <p class="disclaimer">42 AI can make mistakes. Review generated code before using it.</p>
+  </div>
+</section>
+<section id="features" class="page content-page">
+  <div class="section-kicker">◈ THE 42 ENGINE</div><h1 class="section-title">POWER TO <span>CREATE.</span></h1><p class="section-lead">A focused intelligence workspace for builders, developers and curious minds.</p>
+  <div class="feature-grid">
+    <article class="feature-card"><span>⌘</span><h3>Code generation</h3><p>Generate structured HTML, CSS, JavaScript, Python and more.</p></article>
+    <article class="feature-card"><span>⌁</span><h3>Intelligent debugging</h3><p>Trace errors, understand root causes and improve code quality.</p></article>
+    <article class="feature-card"><span>◈</span><h3>Product creation</h3><p>Plan interfaces, features and complete digital experiences.</p></article>
+    <article class="feature-card"><span>✧</span><h3>Creative systems</h3><p>Explore concepts, write content and turn ideas into action.</p></article>
+    <article class="feature-card"><span>◇</span><h3>Learning mode</h3><p>Learn programming with clear explanations and practical examples.</p></article>
+    <article class="feature-card"><span>▤</span><h3>Project memory</h3><p>Keep useful prompts and project notes in your local vault.</p></article>
+  </div><button class="primary-button" data-page="chat">OPEN AI STUDIO ↗</button>
+</section>
+<section id="vault" class="page content-page">
+  <div class="section-kicker">▤ YOUR WORKSPACE</div><h1 class="section-title">PROJECT <span>VAULT.</span></h1><p class="section-lead">Save ideas, code snippets and project notes on this device.</p>
+  <article class="vault-editor"><label for="projectTitle">PROJECT NAME</label><input id="projectTitle" placeholder="e.g. My next big idea"><label for="projectBody">NOTES / CODE / PROMPT</label><textarea id="projectBody" rows="7" placeholder="Write or paste your project notes here..."></textarea><div class="vault-actions"><button class="primary-button" id="saveProject">SAVE TO VAULT ↗</button><button class="outline-button" id="exportProjects">EXPORT JSON ↓</button><label class="outline-button import-label">IMPORT JSON ↑<input id="importProjects" type="file" accept="application/json"></label></div></article>
+  <div id="projectList" class="project-list"></div>
+</section>
+<section id="subscription" class="page content-page">
+  <div class="section-kicker">♢ ACCESS LEVELS</div><h1 class="section-title">CHOOSE YOUR <span>POWER.</span></h1><p class="section-lead">Your current usage and access information.</p>
+  <article class="usage-card"><div><span class="eyebrow-mini">CURRENT ACCESS</span><h2 id="currentPlan">Free access</h2><p id="usageDetail">20 free messages</p></div><progress id="progress" value="0" max="20"></progress></article>
+  <div class="plan-grid"><article class="plan-card"><span>STARTER</span><h2>Free</h2><p>20 messages to explore 42 AI.</p><b>CURRENT ACCESS</b></article><article class="plan-card featured-plan"><span>EVOLVE</span><h2>$1 <small>/ week</small></h2><p>Weekly access to your AI workspace.</p><button class="primary-button" data-plan="Weekly Plan">SELECT PLAN</button></article><article class="plan-card"><span>ASCEND</span><h2>$3 <small>/ month</small></h2><p>Monthly access to your AI workspace.</p><button class="primary-button" data-plan="Monthly Plan">SELECT PLAN</button></article></div>
+  <p class="section-lead">Payment and activation details are shown when you select a plan.</p>
+</section>
+<section id="settings" class="page content-page">
+  <div class="section-kicker">⚙ SYSTEM CONFIGURATION</div><h1 class="section-title">CONTROL <span>ROOM.</span></h1><p class="section-lead">Connect your Gemini API key and manage this browser's settings.</p>
+  <article class="settings-card"><div class="settings-heading"><span>01</span><div><h3>Gemini connection</h3><p>Your API key is stored locally in this browser.</p></div></div><label for="apiKey">GEMINI API KEY</label><div class="api-row"><input id="apiKey" type="password" autocomplete="off" placeholder="Paste your Gemini API key"><button id="showKey" class="outline-button" type="button">SHOW</button></div><div class="settings-actions"><button class="primary-button" id="saveKey">SAVE & TEST KEY ↗</button><button class="outline-button" id="removeKey">REMOVE KEY</button></div><p id="apiStatus" class="api-status">● NO KEY CONNECTED</p><p class="security-note">Security note: a key saved in browser storage is accessible to anyone using this browser profile. Do not use a shared device.</p></article>
+  <article class="settings-card"><div class="settings-heading"><span>02</span><div><h3>Appearance</h3><p>Switch between the dark and light interface.</p></div></div><button id="settingsTheme" class="outline-button">TOGGLE APPEARANCE</button></article>
+  <article class="settings-card"><div class="settings-heading"><span>03</span><div><h3>Conversation data</h3><p>Clear locally stored chat sessions from this browser.</p></div></div><button id="clearHistory" class="outline-button">CLEAR CHAT HISTORY</button></article>
+</section>
+<section id="contact" class="page content-page">
+  <div class="section-kicker">✦ THE CREATOR'S MARK</div><div class="about-mark">42</div><h1 class="section-title">BUILT BY <span>42.</span></h1><p class="section-lead">42 AI is a creative coding companion designed to help turn ambitious ideas into working digital experiences.</p><article class="about-card"><h3>THE 42 PRINCIPLE</h3><p>Think beyond the obvious. Build with purpose. Keep evolving.</p><div class="about-lines"><span>CYAN / ENERGY</span><span>RIMURU / SPIRIT</span><span>42 / INNOVATION</span></div></article>
+</section>
+<footer class="footer">© <span id="currentYear">2026</span> <b>42 AI</b> <span>· CREATE BEYOND LIMITS</span></footer>
+</main>
 </div>
-
-<!-- NOTIFICATION -->
-<div id="toast" class="toast" role="status"></div>
-
-<!-- PRISM CODE HIGHLIGHTING -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup.min.js"></script>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js"></script>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
-
-<!-- MAIN JAVASCRIPT -->
-<script src="script.js"></script>
-
-</body>
-</html>
+<div id="paymentModal" class="modal" hidden><div class="modal-card"><button id="closeModal" class="modal-close" aria-label="Close">×</button><div class="section-kicker">♢ PLAN ACTIVATION</div><h2>UPGRADE YOUR ACCESS</h2><p id="paymentMessage">Choose a plan to continue.</p><select id="paymentPlan"><option value="Weekly Plan">Weekly — $1 USD</option><option value="Monthly Plan">Monthly — $3 USD</option></select><div class="payment-detail"><b>EcoCash payment</b><p>Send payment to <strong>263781728008</strong>, name: <strong>42</strong>. After paying, send your screenshot on WhatsApp for activation.</p></div><button id="copyNumber" class="outline-button">COPY PAYMENT NUMBER</button><a class="primary-button payment-link" href="https://wa.me/263781728008" target="_blank" rel="noopener">SEND PAYMENT SCREENSHOT ↗</a><small>Activation is completed after payment verification.</small></div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="script.js?v=42-rimuru-fix2" defer></script>
+</body></html>
