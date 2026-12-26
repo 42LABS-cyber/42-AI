@@ -1,0 +1,19 @@
+{
+  "name": "42 AI Admin Control Center",
+  "short_name": "42 Admin",
+  "description": "Private 42 AI administration dashboard",
+  "start_url": "/admin.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#05090f",
+  "theme_color": "#05090f",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
