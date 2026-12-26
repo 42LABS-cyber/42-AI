@@ -27,7 +27,7 @@ async function resolveGeminiModel(key,forceRefresh=false){
  const raw=await res.text();let data;try{data=JSON.parse(raw)}catch{throw new Error("Gemini returned an unreadable model list. Check your connection and API key.")}
  if(!res.ok){const detail=data.error?.message||"Could not read available Gemini models.";if(res.status===401||res.status===403)throw new Error("Google rejected this key or it lacks Gemini API permission. Check the key in Google AI Studio. "+detail);throw new Error("Could not check models for this key ("+res.status+"). "+detail)}
  const available=(data.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")).map(m=>String(m.name||"").replace(/^models\//,""));
- const selected=MODEL_PREFERENCES.find(name=>available.includes(name))||available.find(name=>/gemini.*flash/i.test(name))||available.find(name=>/^gemini/i.test(name));
+ const selected=available.includes(MODEL)?MODEL:available.find(name=>/gemini.*flash/i.test(name))||available.find(name=>/^gemini/i.test(name));
  if(!selected)throw new Error("This API key has no Gemini model enabled for generateContent. Check API access and project restrictions in Google AI Studio.");
  resolvedModel=selected;resolvedModelKey=key;return selected;
 }
