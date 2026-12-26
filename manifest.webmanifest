@@ -1,0 +1,19 @@
+{
+  "name": "42 AI",
+  "short_name": "42 AI",
+  "description": "42 AI — Create Beyond Limits",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#05090f",
+  "theme_color": "#05090f",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
