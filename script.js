@@ -3,8 +3,6 @@ const $ = id => document.getElementById(id);
 const KEY="42_api", CHATS="42_chats", COUNT="42_count", PLAN="42_plan", PROJECTS="42_projects";
 const MODEL_PREFERENCES=["gemini-2.5-flash","gemini-2.0-flash","gemini-2.0-flash-lite","gemini-3-flash-preview","gemini-3.1-flash-lite-preview"];
 let resolvedModel="",resolvedModelKey="",chats=[],current=null,busy=false,toastTimer=null,projects=[];
-function migrateLegacyStorage(){try{if(!localStorage.getItem(KEY)&&localStorage.getItem("procode_api"))localStorage.setItem(KEY,localStorage.getItem("procode_api"));if(!localStorage.getItem(CHATS)&&localStorage.getItem("procode_chats"))localStorage.setItem(CHATS,localStorage.getItem("procode_chats"));if(!localStorage.getItem(COUNT)&&localStorage.getItem("procode_count"))localStorage.setItem(COUNT,localStorage.getItem("procode_count"));}catch(e){console.warn("Local storage migration skipped",e)}}
-migrateLegacyStorage();
 function readJSON(key,fallback){try{return JSON.parse(localStorage.getItem(key)||"null")??fallback}catch{return fallback}}
 function save(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(e){toast("Browser storage is full. Export your data and clear older items.")}}
 chats=readJSON(CHATS,[]);if(!Array.isArray(chats))chats=[];projects=readJSON(PROJECTS,[]);if(!Array.isArray(projects))projects=[];
