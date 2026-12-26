@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#05090f"><meta name="description" content="42 AI — an intelligent coding and creation studio.">
+<meta name="theme-color" content="#05090f"><link rel="manifest" href="/manifest.webmanifest"><meta name="description" content="42 AI — an intelligent coding and creation studio.">
 <title>42 AI — Create Beyond Limits</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=42">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,8 +20,9 @@
     <button class="nav active" data-page="chat"><span>✧</span> AI Studio</button>
     <button class="nav" data-page="features"><span>◈</span> Capabilities</button>
     <button class="nav" data-page="vault"><span>▤</span> Project Vault</button>
-    <button class="nav" data-page="subscription"><span>♢</span> Access plans</button>
-    <button class="nav" data-page="settings"><span>⚙</span> Control room</button>
+    <button class="nav" data-page="subscription"><span>♢</span> Token points</button>
+    <button class="nav" data-page="account"><span>◉</span> Account</button>
+    <button class="nav" data-page="settings"><span>⚙</span> Settings</button>
     <button class="nav" data-page="contact"><span>✦</span> About 42</button>
   </nav>
   <div class="nav-label recent-label">RECENT SESSIONS</div><div id="history" class="history"></div>
@@ -31,7 +32,7 @@
 <header class="topbar">
   <button id="menu" class="icon-button menu-button" aria-label="Open navigation">☰</button>
   <div class="breadcrumb"><span>42 AI</span><i>/</i><b id="pageTitle">AI Studio</b></div>
-  <div class="top-actions"><span class="model-pill"><span class="online-dot"></span> GEMINI LINK</span><button id="theme" class="icon-button" title="Toggle appearance">◐</button></div>
+  <div class="top-actions"><span class="model-pill"><span class="online-dot"></span> 42 CORE</span><span id="topBalance" class="token-pill">42 PTS</span><button id="accountBtn" class="outline-button top-account">SIGN IN</button><button id="installApp" class="outline-button install-button" hidden>INSTALL APP</button><button id="theme" class="icon-button" title="Toggle appearance">◐</button></div>
 </header>
 <section id="chat" class="page active">
   <div id="welcome" class="hero">
@@ -40,7 +41,7 @@
     <div class="eyebrow"><span></span> THE NEXT EVOLUTION OF INTELLIGENCE <span></span></div>
     <h1>CREATE BEYOND<br><span>LIMITS.</span></h1>
     <p class="hero-copy">Your ideas. Your code. Your universe.<br>Build websites, apps and digital experiences with 42 AI.</p>
-    <div class="hero-actions"><button class="primary-button" id="start">ENTER AI STUDIO <span>↗</span></button><span class="hero-note">POWERED BY GEMINI · BUILT BY 42</span></div>
+    <div class="hero-actions"><button class="primary-button" id="start">ENTER AI STUDIO <span>↗</span></button><button class="outline-button" data-page="account">CREATE ACCOUNT</button><span class="hero-note">MULTI-MODEL INTELLIGENCE · BUILT BY 42</span></div>
     <div class="prompt-grid">
       <button class="prompt-card" data-prompt="Build a premium responsive website with HTML, CSS and JavaScript."><span>⌘</span><b>Build a website</b><small>Turn an idea into a live-ready interface</small><i>↗</i></button>
       <button class="prompt-card" data-prompt="Review this code, find the bugs and provide a corrected version."><span>⌁</span><b>Debug code</b><small>Find issues and craft clean solutions</small><i>↗</i></button>
@@ -72,24 +73,51 @@
   <div id="projectList" class="project-list"></div>
 </section>
 <section id="subscription" class="page content-page">
-  <div class="section-kicker">♢ ACCESS LEVELS</div><h1 class="section-title">CHOOSE YOUR <span>POWER.</span></h1><p class="section-lead">Your current usage and access information.</p>
-  <article class="usage-card"><div><span class="eyebrow-mini">CURRENT ACCESS</span><h2 id="currentPlan">Free access</h2><p id="usageDetail">20 free messages</p></div><progress id="progress" value="0" max="20"></progress></article>
-  <div class="plan-grid"><article class="plan-card"><span>STARTER</span><h2>Free</h2><p>20 messages to explore 42 AI.</p><b>CURRENT ACCESS</b></article><article class="plan-card featured-plan"><span>EVOLVE</span><h2>$1 <small>/ week</small></h2><p>Weekly access to your AI workspace.</p><button class="primary-button" data-plan="Weekly Plan">SELECT PLAN</button></article><article class="plan-card"><span>ASCEND</span><h2>$3 <small>/ month</small></h2><p>Monthly access to your AI workspace.</p><button class="primary-button" data-plan="Monthly Plan">SELECT PLAN</button></article></div>
-  <p class="section-lead">Payment and activation details are shown when you select a plan.</p>
+  <div class="section-kicker">♢ 42 TOKEN ECONOMY</div><h1 class="section-title">POWER YOUR <span>IDEAS.</span></h1>
+  <p class="section-lead">Every AI message costs 2 token points. Claim 42 points every day and earn a one-time 24-point reward for sharing your referral link.</p>
+  <article class="usage-card"><div><span class="eyebrow-mini">YOUR TOKEN BALANCE</span><h2 id="tokenBalance">Sign in to view points</h2><p id="dailyStatus">42 daily points available after channel follow</p></div><button id="claimDaily" class="primary-button">CLAIM 42 DAILY POINTS</button></article>
+  <div class="section-kicker">TOKEN PACKS</div><div id="tokenPacks" class="plan-grid"><p class="section-lead">Sign in to load available token packs.</p></div>
+  <article class="settings-card"><div class="settings-heading"><span>↗</span><div><h3>Your referral link</h3><p>Share your personal link once to claim 24 token points.</p></div></div><div class="api-row"><input id="referralLink" readonly aria-label="Referral link" placeholder="Sign in to generate your link"><button id="copyReferral" class="outline-button">COPY</button></div><button id="shareReferral" class="primary-button">SHARE & CLAIM 24 POINTS</button><p id="shareStatus" class="api-status"></p></article>
+  <article class="settings-card"><div class="settings-heading"><span>◎</span><div><h3>EcoCash token purchase</h3><p>Send payment to 0787089348, then submit the sender name and transaction reference. Points are credited after verification.</p></div></div><div id="myPayments" class="project-list"></div></article>
 </section>
 <section id="settings" class="page content-page">
-  <div class="section-kicker">⚙ SYSTEM CONFIGURATION</div><h1 class="section-title">CONTROL <span>ROOM.</span></h1><p class="section-lead">Connect your Gemini API key and manage this browser's settings.</p>
-  <article class="settings-card"><div class="settings-heading"><span>01</span><div><h3>Gemini connection</h3><p>Your API key is stored locally in this browser.</p></div></div><label for="apiKey">GEMINI API KEY</label><div class="api-row"><input id="apiKey" type="password" autocomplete="off" placeholder="Paste your Gemini API key"><button id="showKey" class="outline-button" type="button">SHOW</button></div><div class="settings-actions"><button class="primary-button" id="saveKey">SAVE & TEST KEY ↗</button><button class="outline-button" id="removeKey">REMOVE KEY</button></div><p id="apiStatus" class="api-status">● NO KEY CONNECTED</p><p class="security-note">Security note: a key saved in browser storage is accessible to anyone using this browser profile. Do not use a shared device.</p></article>
-  <article class="settings-card"><div class="settings-heading"><span>02</span><div><h3>Appearance</h3><p>Switch between the dark and light interface.</p></div></div><button id="settingsTheme" class="outline-button">TOGGLE APPEARANCE</button></article>
-  <article class="settings-card"><div class="settings-heading"><span>03</span><div><h3>Conversation data</h3><p>Clear locally stored chat sessions from this browser.</p></div></div><button id="clearHistory" class="outline-button">CLEAR CHAT HISTORY</button></article>
+  <div class="section-kicker">⚙ PERSONAL PREFERENCES</div><h1 class="section-title">YOUR <span>SETTINGS.</span></h1>
+  <article class="settings-card"><div class="settings-heading"><span>01</span><div><h3>Appearance</h3><p>Switch between dark and light interface themes.</p></div></div><button id="settingsTheme" class="outline-button">TOGGLE APPEARANCE</button></article>
+  <article class="settings-card"><div class="settings-heading"><span>02</span><div><h3>Conversation data</h3><p>Clear chat sessions saved on this device.</p></div></div><button id="clearHistory" class="outline-button">CLEAR CHAT HISTORY</button></article>
+  <article class="settings-card"><div class="settings-heading"><span>03</span><div><h3>Install 42 AI</h3><p>Add the 42 AI app to your home screen. The interface opens offline; AI requests need internet.</p></div></div><button id="installSettings" class="primary-button">INSTALL 42 AI</button></article>
+  <article class="settings-card"><div class="settings-heading"><span>04</span><div><h3>WhatsApp communities</h3><p>Follow both official channels to activate daily token rewards.</p></div></div><p><a href="https://whatsapp.com/channel/0029VbEpqSoL2ATuQlQP6y2N" target="_blank" rel="noopener">42 AI Channel One ↗</a></p><p><a href="https://whatsapp.com/channel/0029VbF2crULCoWyNMwvGz1T" target="_blank" rel="noopener">42 AI Channel Two ↗</a></p></article>
 </section>
-<section id="contact" class="page content-page">
-  <div class="section-kicker">✦ THE CREATOR'S MARK</div><div class="about-mark">42</div><h1 class="section-title">BUILT BY <span>42.</span></h1><p class="section-lead">42 AI is a creative coding companion designed to help turn ambitious ideas into working digital experiences.</p><article class="about-card"><h3>THE 42 PRINCIPLE</h3><p>Think beyond the obvious. Build with purpose. Keep evolving.</p><div class="about-lines"><span>CYAN / ENERGY</span><span>RIMURU / SPIRIT</span><span>42 / INNOVATION</span></div></article>
+<section id="account" class="page content-page">
+  <div class="section-kicker">◉ MEMBER ACCESS</div><h1 class="section-title">YOUR <span>ACCOUNT.</span></h1>
+  <div id="authPanel" class="settings-card">
+    <div class="auth-tabs"><button id="showSignIn" class="primary-button">SIGN IN</button><button id="showSignUp" class="outline-button">CREATE ACCOUNT</button></div>
+    <form id="authForm" class="auth-form">
+      <label for="authEmail">EMAIL ADDRESS</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+      <label for="authPassword">PASSWORD</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters">
+      <div id="signupFields" hidden>
+        <label for="displayName">DISPLAY NAME</label><input id="displayName" autocomplete="nickname" placeholder="Your name">
+        <label for="refCodeInput">REFERRAL CODE (OPTIONAL)</label><input id="refCodeInput" placeholder="Enter a referral code">
+        <div class="channel-check"><p>Before registering, follow both official 42 AI WhatsApp channels:</p>
+          <a href="https://whatsapp.com/channel/0029VbEpqSoL2ATuQlQP6y2N" target="_blank" rel="noopener">OPEN CHANNEL ONE ↗</a>
+          <a href="https://whatsapp.com/channel/0029VbF2crULCoWyNMwvGz1T" target="_blank" rel="noopener">OPEN CHANNEL TWO ↗</a>
+          <label><input id="followOne" type="checkbox"> I have followed channel one</label>
+          <label><input id="followTwo" type="checkbox"> I have followed channel two</label>
+        </div>
+      </div>
+      <button id="authSubmit" class="primary-button" type="submit">SIGN IN ↗</button><p id="authMessage" class="api-status" role="status"></p>
+    </form>
+  </div>
+  <div id="profilePanel" class="settings-card" hidden><div class="settings-heading"><span>42</span><div><h3 id="profileName">Your profile</h3><p id="profileEmail"></p></div></div><h2 id="profileBalance">42 points</h2><p id="profileReferral"></p><button id="profileSignOut" class="outline-button">SIGN OUT</button></div>
+</section><section id="contact" class="page content-page">
+  <div class="section-kicker">✦ THE CREATOR'S MARK</div><div class="about-mark">42</div><h1 class="section-title">BUILT BY <span>42.</span></h1>
+  <p class="section-lead">42 AI is a creative intelligence workspace built to help turn ambitious ideas into working digital experiences.</p>
+  <article class="about-card"><h3>CREATOR DETAILS</h3><div class="creator-details"><p><b>Name:</b> 42</p><p><b>WhatsApp:</b> <a href="https://wa.me/263787089348">0787089348</a></p><p><b>Call:</b> <a href="tel:+263787089348">0787089348</a></p><p><b>Email:</b> <a href="mailto:e45971854@gmail.com">e45971854@gmail.com</a></p></div><div class="about-lines"><span>CYAN / ENERGY</span><span>RIMURU / SPIRIT</span><span>42 / INNOVATION</span></div></article>
+  <article class="settings-card"><h3>OFFICIAL WHATSAPP CHANNELS</h3><p><a href="https://whatsapp.com/channel/0029VbEpqSoL2ATuQlQP6y2N" target="_blank" rel="noopener">Follow 42 AI Channel One ↗</a></p><p><a href="https://whatsapp.com/channel/0029VbF2crULCoWyNMwvGz1T" target="_blank" rel="noopener">Follow 42 AI Channel Two ↗</a></p></article>
 </section>
 <footer class="footer">© <span id="currentYear">2026</span> <b>42 AI</b> <span>· CREATE BEYOND LIMITS</span></footer>
 </main>
 </div>
-<div id="paymentModal" class="modal" hidden><div class="modal-card"><button id="closeModal" class="modal-close" aria-label="Close">×</button><div class="section-kicker">♢ PLAN ACTIVATION</div><h2>UPGRADE YOUR ACCESS</h2><p id="paymentMessage">Choose a plan to continue.</p><select id="paymentPlan"><option value="Weekly Plan">Weekly — $1 USD</option><option value="Monthly Plan">Monthly — $3 USD</option></select><div class="payment-detail"><b>EcoCash payment</b><p>Send payment to <strong>263781728008</strong>, name: <strong>42</strong>. After paying, send your screenshot on WhatsApp for activation.</p></div><button id="copyNumber" class="outline-button">COPY PAYMENT NUMBER</button><a class="primary-button payment-link" href="https://wa.me/263781728008" target="_blank" rel="noopener">SEND PAYMENT SCREENSHOT ↗</a><small>Activation is completed after payment verification.</small></div></div>
+<div id="paymentModal" class="modal" hidden><div class="modal-card"><button id="closeModal" class="modal-close" aria-label="Close">×</button><div class="section-kicker">♢ ECOCASH TOKEN PURCHASE</div><h2>BUY TOKEN POINTS</h2><p id="paymentMessage">Send EcoCash payment to 0787089348.</p><form id="paymentForm"><label for="paymentPack">TOKEN PACK</label><select id="paymentPack" required></select><label for="senderName">ECOCASH SENDER NAME</label><input id="senderName" required placeholder="Name on EcoCash account"><label for="paymentReference">TRANSACTION REFERENCE</label><input id="paymentReference" required placeholder="EcoCash transaction ID"><p class="payment-detail">Pay to <strong>0787089348</strong> · Account name: <strong>42</strong>. Keep your transaction confirmation.</p><button class="primary-button" type="submit">SUBMIT FOR VERIFICATION ↗</button><p id="paymentStatus" class="api-status"></p></form></div></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="script.js?v=42-rimuru-fix2" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="script.js?v=42-account-pwa-1" defer></script>
 </body></html>
