@@ -1,504 +1,66 @@
 "use strict";
+const $ = id => document.getElementById(id);
+const KEY="42_api", CHATS="42_chats", COUNT="42_count", PLAN="42_plan", PROJECTS="42_projects";
+const MODEL_PREFERENCES=["gemini-2.5-flash","gemini-2.0-flash","gemini-2.0-flash-lite","gemini-3-flash-preview","gemini-3.1-flash-lite-preview"];
+let resolvedModel="",resolvedModelKey="",chats=[],current=null,busy=false,toastTimer=null,projects=[];
+function migrateLegacyStorage(){try{if(!localStorage.getItem(KEY)&&localStorage.getItem("procode_api"))localStorage.setItem(KEY,localStorage.getItem("procode_api"));if(!localStorage.getItem(CHATS)&&localStorage.getItem("procode_chats"))localStorage.setItem(CHATS,localStorage.getItem("procode_chats"));if(!localStorage.getItem(COUNT)&&localStorage.getItem("procode_count"))localStorage.setItem(COUNT,localStorage.getItem("procode_count"));}catch(e){console.warn("Local storage migration skipped",e)}}
+migrateLegacyStorage();
+function readJSON(key,fallback){try{return JSON.parse(localStorage.getItem(key)||"null")??fallback}catch{return fallback}}
+function save(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(e){toast("Browser storage is full. Export your data and clear older items.")}}
+chats=readJSON(CHATS,[]);if(!Array.isArray(chats))chats=[];projects=readJSON(PROJECTS,[]);if(!Array.isArray(projects))projects=[];
+function toast(message){const el=$("toast");if(!el)return;el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2800)}
+function escapeHTML(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function count(){return Number(localStorage.getItem(COUNT)||0)}
+function activePlan(){const p=readJSON(PLAN,null);if(!p||!p.expires||Number(p.expires)<=Date.now()){localStorage.removeItem(PLAN);return null}return p}
+function updateUsage(){const n=count(),paid=activePlan();if($("usage"))$("usage").textContent=paid?paid.name+" active":n+" / 20 free messages";if($("currentPlan"))$("currentPlan").textContent=paid?paid.name:"Free access";if($("usageDetail"))$("usageDetail").textContent=paid?"Access active until "+new Date(paid.expires).toLocaleDateString():Math.max(0,20-n)+" free messages remaining";if($("progress"))$("progress").value=Math.min(n,20)}
+function showPayment(message){$("paymentMessage").textContent=message||"Choose a plan to continue."; $("paymentModal").hidden=false}
+function navigate(page){const target=$(page);if(!target)return;document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));target.classList.add("active");document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("pageTitle").textContent=({chat:"AI Studio",features:"Capabilities",vault:"Project Vault",subscription:"Access plans",settings:"Control room",contact:"About 42"})[page]||"42 AI";$("sidebar").classList.remove("open");if(page==="vault")renderProjects()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b){e.preventDefault();navigate(b.dataset.page)}});
+function newChat(){current={id:Date.now(),title:"New session",messages:[]};chats.unshift(current);save(CHATS,chats);$("messages").innerHTML="";$("welcome").hidden=true;$("chatBox").hidden=false;navigate("chat");renderHistory();$("userInput").focus()}
+function renderHistory(){const box=$("history");box.innerHTML="";chats.slice(0,30).forEach(c=>{const b=document.createElement("button");b.className="history-item";b.type="button";b.textContent=c.title||"New session";b.addEventListener("click",()=>openChat(c.id));box.appendChild(b)})}
+function openChat(id){current=chats.find(c=>c.id===id);if(!current)return;$("welcome").hidden=true;$("chatBox").hidden=false;$("messages").innerHTML="";(current.messages||[]).forEach(m=>addMessage(m.role,m.text,false));navigate("chat")}
+function renderText(text){const parts=String(text).split(/\x60\x60\x60([a-zA-Z0-9_-]*)\n([\s\S]*?)\x60\x60\x60/g);let out="";for(let i=0;i<parts.length;){if(i%3===0){out+=escapeHTML(parts[i]).replace(/\n/g,"<br>");i++}else{const lang=["html","css","javascript","js","python","json","sql"].includes((parts[i]||"").toLowerCase())?(parts[i]||"").toLowerCase():"";out+="<pre><code"+(lang?' class="language-'+lang+'"':"")+">"+escapeHTML((parts[i+1]||"").trim())+"</code></pre><button class=\"copy-code\" type=\"button\">COPY CODE</button>";i+=2}}return out}
+function addMessage(role,text,store=true){const row=document.createElement("div");row.className="message "+(role==="user"?"user":"ai");const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=role==="user"?"YOU":"42";const bubble=document.createElement("div");bubble.className="bubble";bubble.innerHTML=renderText(text);row.append(avatar,bubble);$("messages").appendChild(row);$("messages").scrollTop=$("messages").scrollHeight;if(store&&current){current.messages.push({role,text});save(CHATS,chats);renderHistory()}}
+$("messages").addEventListener("click",async e=>{if(!e.target.classList.contains("copy-code"))return;const code=e.target.previousElementSibling?.querySelector("code");if(!code)return;try{await navigator.clipboard.writeText(code.textContent);toast("Code copied")}catch{toast("Select and copy the code manually")}});
 
-const $ = (id) => document.getElementById(id);
-
-const KEY = "42_api";
-const CHATS = "42_chats";
-const COUNT = "42_count";
-const PLAN = "42_plan";
-const MODEL = "gemini-3.5-flash-lite"; 
-let resolvedModel = "";
-let resolvedModelKey = "";
-
-async function resolveGeminiModel(key) {
-  if (resolvedModel && resolvedModelKey === key) return resolvedModel;
-
-  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models", {
-    method: "GET",
-    headers: { "x-goog-api-key": key }
-  });
-  const bodyText = await response.text();
-  let data;
-  try {
-    data = JSON.parse(bodyText);
-  } catch {
-    throw new Error("Google did not return a readable model list. Check your internet connection and Gemini API key.");
-  }
-
-  if (!response.ok) {
-    const detail = data.error?.message || "Unable to list Gemini models.";
-    if (response.status === 401 || response.status === 403) {
-      throw new Error("Google rejected this API key or it lacks permission to use the Gemini API. Create/check the key in Google AI Studio and ensure the Generative Language API is enabled. Details: " + detail);
-    }
-    throw new Error("Could not check which Gemini models this API key can use (" + response.status + "). " + detail);
-  }
-
-  const available = (data.models || [])
-    .filter(model => (model.supportedGenerationMethods || []).includes("generateContent"))
-    .map(model => String(model.name || "").replace(/^models\//, ""));
-
-  const selected = MODEL_PREFERENCES.find(name => available.includes(name))
-    || available.find(name => /gemini.*flash/i.test(name))
-    || available.find(name => /gemini/i.test(name));
-
-  if (!selected) {
-    throw new Error("This API key has no Gemini model available for generateContent. Check Google AI Studio, API access, and project restrictions.");
-  }
-
-  resolvedModel = selected;
-  resolvedModelKey = key;
-  return selected;
+async function resolveGeminiModel(key,forceRefresh=false){
+ if(!forceRefresh&&resolvedModel&&resolvedModelKey===key)return resolvedModel;
+ const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models",{headers:{"x-goog-api-key":key}});
+ const raw=await res.text();let data;try{data=JSON.parse(raw)}catch{throw new Error("Gemini returned an unreadable model list. Check your connection and API key.")}
+ if(!res.ok){const detail=data.error?.message||"Could not read available Gemini models.";if(res.status===401||res.status===403)throw new Error("Google rejected this key or it lacks Gemini API permission. Check the key in Google AI Studio. "+detail);throw new Error("Could not check models for this key ("+res.status+"). "+detail)}
+ const available=(data.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")).map(m=>String(m.name||"").replace(/^models\//,""));
+ const selected=MODEL_PREFERENCES.find(name=>available.includes(name))||available.find(name=>/gemini.*flash/i.test(name))||available.find(name=>/^gemini/i.test(name));
+ if(!selected)throw new Error("This API key has no Gemini model enabled for generateContent. Check API access and project restrictions in Google AI Studio.");
+ resolvedModel=selected;resolvedModelKey=key;return selected;
 }
-
-const SYSTEM =
-  "You are 42 AI, a friendly expert coding assistant created by 42. Help users build websites, apps, fix bugs, and explain code simply with examples.";
-
-let chats = [];
-let current = null;
-let busy = false;
-let toastTimer = null;
-
-function readJSON(key, fallback) {
-  try {
-    const value = JSON.parse(localStorage.getItem(key) || "null");
-    return value ?? fallback;
-  } catch {
-    return fallback;
-  }
+function getApiError(status,message){const detail=String(message||"");if(status===400)return "Gemini rejected the request: "+(detail||"Check the prompt and try again.");if(status===401||status===403)return "Your Gemini API key is invalid, restricted or lacks permission. "+detail;if(status===404)return "The selected Gemini model is unavailable. 42 AI will refresh the model list and retry once.";if(status===429)return "Gemini quota or rate limit reached. Check your Google AI Studio usage and billing settings.";if(status>=500)return "Gemini is temporarily unavailable. Try again shortly.";return detail||"Gemini request failed ("+status+")."}
+async function callGemini(key,contents,refresh=false){let model=await resolveGeminiModel(key,refresh);let res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({systemInstruction:{parts:[{text:"You are 42 AI, an expert coding and creative assistant created by 42. Help people build websites, apps, debug code and learn programming. Be clear, accurate and practical. When writing code, use fenced code blocks and explain how to run it."}]},contents,generationConfig:{temperature:.65,maxOutputTokens:8192}})});
+ let raw=await res.text(),data;try{data=JSON.parse(raw)}catch{throw new Error("Gemini returned an invalid response.")}
+ if(res.status===404&&!refresh){resolvedModel="";return callGemini(key,contents,true)}
+ if(!res.ok)throw new Error(getApiError(res.status,data.error?.message));
+ const answer=(data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").filter(Boolean).join("\n");if(!answer){const reason=data.promptFeedback?.blockReason||data.candidates?.[0]?.finishReason;throw new Error(reason?"Gemini could not answer: "+reason:"Gemini returned an empty response.")}return answer
 }
-
-chats = readJSON(CHATS, []);
-if (!Array.isArray(chats)) chats = [];
-
-function save(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch (error) {
-    console.error("Storage error:", error);
-    toast("Unable to save data in browser storage.");
-  }
-}
-
-function toast(message) {
-  const element = $("toast");
-  if (!element) return;
-  element.textContent = message;
-  element.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => element.classList.remove("show"), 2500);
-}
-
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, (char) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
-}
-
-function count() {
-  return Number(localStorage.getItem(COUNT) || 0);
-}
-
-function activePlan() {
-  const plan = readJSON(PLAN, null);
-  if (!plan || !plan.expires || Number(plan.expires) <= Date.now()) {
-    localStorage.removeItem(PLAN);
-    return null;
-  }
-  return plan;
-}
-
-function updateUsage() {
-  const n = count();
-  const paid = activePlan();
-
-  if ($("usage")) $("usage").textContent = paid ? `${paid.name} active` : `${n} / 20 messages`;
-  if ($("currentPlan")) $("currentPlan").textContent = paid ? paid.name : "Free Trial";
-  if ($("usageDetail")) {
-    $("usageDetail").textContent = paid
-      ? "Subscription active until " + new Date(paid.expires).toLocaleDateString()
-      : `${Math.max(0, 20 - n)} free messages remaining`;
-  }
-  if ($("progress")) {
-    $("progress").value = Math.min(n, 20);
-    $("progress").max = 20;
-  }
-}
-
-function showPayment(message = "Choose a plan to continue chatting.") {
-  if (!$("paymentModal")) return;
-  $("paymentMessage").textContent = message;
-  $("paymentModal").hidden = false;
-}
-
-function newChat() {
-  current = { id: Date.now(), title: "New Chat", messages: [] };
-  chats.unshift(current);
-  save(CHATS, chats);
-  if ($("messages")) $("messages").innerHTML = "";
-  if ($("welcome")) $("welcome").hidden = true;
-  if ($("chatBox")) $("chatBox").hidden = false;
-  navigate("chat");
-  renderHistory();
-  $("userInput")?.focus();
-}
-
-function renderHistory() {
-  const history = $("history");
-  if (!history) return;
-  history.innerHTML = "";
-  chats.forEach((chat) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "history-item";
-    button.textContent = chat.title || "New Chat";
-    button.addEventListener("click", () => openChat(chat.id));
-    history.appendChild(button);
-  });
-}
-
-function openChat(id) {
-  current = chats.find((chat) => chat.id === id);
-  if (!current) return;
-  $("welcome").hidden = true;
-  $("chatBox").hidden = false;
-  $("messages").innerHTML = "";
-  (current.messages || []).forEach((message) => addMessage(message.role, message.text, false));
-  navigate("chat");
-}
-
-function renderText(text) {
-  // Escape all ordinary text first, then safely format fenced code blocks.
-  const source = String(text);
-  const parts = source.split(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g);
-  let output = "";
-
-  for (let i = 0; i < parts.length; ) {
-    if (i === 0 || i % 3 === 0) {
-      output += escapeHTML(parts[i]).replace(/\n/g, "<br>");
-      i += 1;
-    } else {
-      const language = (parts[i] || "none").toLowerCase();
-      const code = parts[i + 1] || "";
-      const allowed = ["html", "css", "javascript", "js", "python", "json", "markup"];
-      const lang = allowed.includes(language) ? language : "none";
-      output += `<pre><code class="language-${lang}">${escapeHTML(code.trim())}</code></pre><button class="copy-code" type="button">Copy Code</button>`;
-      i += 2;
-    }
-  }
-  return output;
-}
-
-function addMessage(role, text, store = true) {
-  const row = document.createElement("div");
-  row.className = "message " + (role === "user" ? "user" : "ai");
-
-  const avatar = document.createElement("div");
-  avatar.className = "avatar";
-  avatar.textContent = role === "user" ? "You" : "</>";
-
-  const bubble = document.createElement("div");
-  bubble.className = "bubble";
-  bubble.innerHTML = renderText(text);
-
-  row.append(avatar, bubble);
-  $("messages").appendChild(row);
-
-  if (window.Prism) {
-    bubble.querySelectorAll("code").forEach((code) => window.Prism.highlightElement(code));
-  }
-  $("messages").scrollTop = $("messages").scrollHeight;
-
-  if (store && current) {
-    current.messages.push({ role, text });
-    save(CHATS, chats);
-    renderHistory();
-  }
-}
-
-$("messages")?.addEventListener("click", async (event) => {
-  if (!event.target.classList.contains("copy-code")) return;
-  const code = event.target.previousElementSibling?.querySelector("code");
-  if (!code) return;
-  try {
-    await navigator.clipboard.writeText(code.textContent);
-    toast("Code copied!");
-  } catch {
-    toast("Copy failed. Select the code manually.");
-  }
-});
-
-function navigate(page) {
-  const target = $(page);
-  if (!target) return;
-
-  document.querySelectorAll(".page").forEach((section) => section.classList.remove("active"));
-  target.classList.add("active");
-
-  document.querySelectorAll(".nav").forEach((button) => {
-    button.classList.toggle("active", button.dataset.page === page);
-  });
-
-  if ($("pageTitle")) {
-    $("pageTitle").textContent = page === "chat"
-      ? "AI Chat"
-      : page.charAt(0).toUpperCase() + page.slice(1);
-  }
-  $("sidebar")?.classList.remove("open");
-}
-
-document.addEventListener("click", (event) => {
-  const button = event.target.closest("[data-page]");
-  if (button) {
-    event.preventDefault();
-    navigate(button.dataset.page);
-  }
-});
-
-$("newChat")?.addEventListener("click", newChat);
-
-$("start")?.addEventListener("click", () => {
-  if (!current) newChat();
-  else {
-    $("welcome").hidden = true;
-    $("chatBox").hidden = false;
-    $("userInput")?.focus();
-  }
-});
-
-$("menu")?.addEventListener("click", () => $("sidebar")?.classList.toggle("open"));
-
-function toggleTheme() {
-  document.body.classList.toggle("light");
-  const light = document.body.classList.contains("light");
-  localStorage.setItem("procode_theme", light ? "light" : "dark");
-  if ($("theme")) $("theme").textContent = light ? "☾ Dark Mode" : "☀ Light Mode";
-}
-
-$("theme")?.addEventListener("click", toggleTheme);
-$("settingsTheme")?.addEventListener("click", toggleTheme);
-
-if (localStorage.getItem("procode_theme") === "light") {
-  document.body.classList.add("light");
-  if ($("theme")) $("theme").textContent = "☾ Dark Mode";
-}
-
-$("showKey")?.addEventListener("click", () => {
-  const input = $("apiKey");
-  if (!input) return;
-  input.type = input.type === "password" ? "text" : "password";
-  $("showKey").textContent = input.type === "password" ? "Show" : "Hide";
-});
-
-if ($("apiKey")) $("apiKey").value = localStorage.getItem(KEY) || "";
-
-function apiStatus() {
-  if ($("apiStatus")) {
-    $("apiStatus").textContent = localStorage.getItem(KEY)
-      ? "🟢 API key saved"
-      : "🔴 No API key configured";
-  }
-}
-
-$("saveKey")?.addEventListener("click", () => {
-  const key = $("apiKey")?.value.trim();
-  if (!key) {
-    toast("Please enter your API key.");
-    return;
-  }
-  localStorage.setItem(KEY, key);
-  apiStatus();
-  toast("API key saved!");
-});
-
-$("removeKey")?.addEventListener("click", () => {
-  localStorage.removeItem(KEY);
-  if ($("apiKey")) $("apiKey").value = "";
-  apiStatus();
-  toast("API key removed.");
-});
-
-function getErrorMessage(status, message) {
-  const lower = String(message || "").toLowerCase();
-  if (status === 400) return "Invalid request. Please try a shorter or different message.";
-  if (status === 401 || status === 403) return "Your API key is invalid, restricted, or does not have permission. Check your Gemini API key.";
-  if (status === 404) return "Google could not find a Gemini model for this request. 42 AI now checks the models available to your API key before sending a message. If this continues, check API access in Google AI Studio.";
-  if (status === 429) return "Gemini API quota or rate limit reached. Check your Google AI Studio quota.";
-  if (status >= 500) return "Google Gemini servers are temporarily unavailable. Please try again.";
-  if (lower.includes("failed to fetch")) return "Network error. Check your internet connection and try again.";
-  return message || `API request failed (${status}).`;
-}
-
-async function sendMessage(text) {
-  text = String(text || "").trim();
-  if (!text || busy) return;
-
-  const key = localStorage.getItem(KEY);
-  if (!key) {
-    navigate("settings");
-    toast("Please save your Gemini API key first.");
-    return;
-  }
-
-  const paid = activePlan();
-  if (!paid && count() >= 20) {
-    showPayment("You've used all 20 free messages. Subscribe to continue.");
-    return;
-  }
-
-  if (!current) newChat();
-
-  busy = true;
-  if ($("send")) $("send").disabled = true;
-  if ($("typing")) $("typing").hidden = false;
-
-  const previousCount = count();
-  addMessage("user", text);
-  if ($("userInput")) $("userInput").value = "";
-
-  if (current.messages.length === 1) {
-    current.title = text.slice(0, 35);
-    save(CHATS, chats);
-    renderHistory();
-  }
-
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 60000);
-
-  try {
-    const history = current.messages
-      .slice(0, -1)
-      .filter((message) => message.role === "user" || message.role === "ai")
-      .map((message) => ({
-        role: message.role === "ai" ? "model" : "user",
-        parts: [{ text: message.text }]
-      }));
-
-    const model = await resolveGeminiModel(key);
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-    const response = await fetch(apiUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": key
-      },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM }] },
-        contents: [...history, { role: "user", parts: [{ text }] }],
-        generationConfig: { temperature: 0.7, maxOutputTokens: 8192 }
-      }),
-      signal: controller.signal
-    });
-
-    const responseText = await response.text();
-    let data;
-    try {
-      data = JSON.parse(responseText);
-    } catch {
-      throw new Error(responseText ? `Unexpected API response: ${responseText.slice(0, 250)}` : "The API returned an empty response.");
-    }
-
-    if (!response.ok) {
-      throw new Error(getErrorMessage(response.status, data.error?.message));
-    }
-
-    const answer = data.candidates?.[0]?.content?.parts
-      ?.map((part) => part.text || "")
-      .filter(Boolean)
-      .join("\n");
-
-    if (!answer) {
-      const reason = data.promptFeedback?.blockReason || data.candidates?.[0]?.finishReason;
-      throw new Error(reason ? `Gemini could not generate a response: ${reason}` : "The AI returned an empty response. Please try again.");
-    }
-
-    addMessage("ai", answer);
-    if (!paid) localStorage.setItem(COUNT, String(previousCount + 1));
-  } catch (error) {
-    const message = error.name === "AbortError"
-      ? "Request timed out after 60 seconds. Check your internet connection or try again."
-      : (error.message || "An unexpected error occurred.");
-    addMessage("ai", "Sorry, I couldn't complete that request.\n\nError: " + message);
-    if (!paid) localStorage.setItem(COUNT, String(previousCount));
-    console.error("42 AI API error:", error);
-  } finally {
-    clearTimeout(timeout);
-    busy = false;
-    if ($("typing")) $("typing").hidden = true;
-    if ($("send")) $("send").disabled = false;
-    updateUsage();
-    $("userInput")?.focus();
-  }
-}
-
-$("chatForm")?.addEventListener("submit", (event) => {
-  event.preventDefault();
-  sendMessage($("userInput")?.value || "");
-});
-
-$("userInput")?.addEventListener("keydown", (event) => {
-  if (event.key === "Enter" && !event.shiftKey) {
-    event.preventDefault();
-    $("chatForm")?.requestSubmit();
-  }
-});
-
-document.querySelectorAll("[data-prompt]").forEach((button) => {
-  button.addEventListener("click", () => {
-    $("welcome").hidden = true;
-    $("chatBox").hidden = false;
-    sendMessage(button.dataset.prompt);
-  });
-});
-
-document.querySelectorAll("[data-plan]").forEach((button) => {
-  button.addEventListener("click", () => {
-    if ($("paymentPlan")) $("paymentPlan").value = button.dataset.plan;
-    showPayment("Send payment for your selected plan, then contact ProCode for activation.");
-  });
-});
-
-$("paymentPlan")?.addEventListener("change", () => {
-  $("paymentMessage").textContent = "Selected: " + $("paymentPlan").value + ". Send payment and screenshot to activate.";
-});
-
-$("closeModal")?.addEventListener("click", () => {
-  $("paymentModal").hidden = true;
-});
-
-$("paymentModal")?.addEventListener("click", (event) => {
-  if (event.target === $("paymentModal")) $("paymentModal").hidden = true;
-});
-
-$("copyNumber")?.addEventListener("click", async () => {
-  try {
-    await navigator.clipboard.writeText("263781728008");
-    toast("EcoCash number copied!");
-  } catch {
-    toast("EcoCash number: 263781728008");
-  }
-});
-
-$("clearHistory")?.addEventListener("click", () => {
-  if (!confirm("Delete all saved conversations?")) return;
-  chats = [];
-  current = null;
-  save(CHATS, chats);
-  $("messages").innerHTML = "";
-  $("chatBox").hidden = true;
-  $("welcome").hidden = false;
-  renderHistory();
-  toast("Chat history cleared.");
-});
-
-function init() {
-  renderHistory();
-  updateUsage();
-  apiStatus();
-  if ($("currentYear")) $("currentYear").textContent = new Date().getFullYear();
-}
-
+async function sendMessage(value){const text=String(value||"").trim();if(!text||busy)return;const key=localStorage.getItem(KEY);if(!key){navigate("settings");toast("Connect your Gemini API key in Control room first.");return}const paid=activePlan();if(!paid&&count()>=20){showPayment("You've used all 20 free messages. Choose a plan to continue.");return}if(!current)newChat();busy=true;$("send").disabled=true;$("typing").hidden=false;const before=count();addMessage("user",text);$("userInput").value="";if(current.messages.length===1){current.title=text.slice(0,38);save(CHATS,chats);renderHistory()}const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),65000);try{const history=current.messages.slice(0,-1).filter(m=>m.role==="user"||m.role==="ai").map(m=>({role:m.role==="ai"?"model":"user",parts:[{text:m.text}]}));const answer=await callGemini(key,history.concat([{role:"user",parts:[{text}]}]));addMessage("ai",answer);if(!paid)localStorage.setItem(COUNT,String(before+1))}catch(err){const msg=err.name==="AbortError"?"Request timed out. Check your internet and try again.":err.message||"Unexpected error.";addMessage("ai","42 AI could not complete that request.\n\n"+msg);if(!paid)localStorage.setItem(COUNT,String(before));console.error("42 AI:",err)}finally{clearTimeout(timer);busy=false;$("typing").hidden=true;$("send").disabled=false;updateUsage();$("userInput").focus()}}
+$("chatForm").addEventListener("submit",e=>{e.preventDefault();sendMessage($("userInput").value)});
+$("userInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("chatForm").requestSubmit()}});
+$("newChat").addEventListener("click",newChat);$("start").addEventListener("click",()=>{if(!current)newChat();else{$("welcome").hidden=true;$("chatBox").hidden=false;$("userInput").focus()}});
+document.querySelectorAll("[data-prompt]").forEach(b=>b.addEventListener("click",()=>{$("welcome").hidden=true;$("chatBox").hidden=false;sendMessage(b.dataset.prompt)}));
+$("menu").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
+function toggleTheme(){document.body.classList.toggle("light");localStorage.setItem("42_theme",document.body.classList.contains("light")?"light":"dark")}
+$("theme").addEventListener("click",toggleTheme);$("settingsTheme").addEventListener("click",toggleTheme);if(localStorage.getItem("42_theme")==="light")document.body.classList.add("light");
+$("showKey").addEventListener("click",()=>{const i=$("apiKey");i.type=i.type==="password"?"text":"password";$("showKey").textContent=i.type==="password"?"SHOW":"HIDE"});
+$("apiKey").value=localStorage.getItem(KEY)||"";
+function apiStatus(message){const el=$("apiStatus");el.textContent=message||(localStorage.getItem(KEY)?"● KEY SAVED — NOT TESTED":"● NO KEY CONNECTED");el.classList.toggle("connected",message?message.startsWith("● CONNECTED"):!!localStorage.getItem(KEY))}
+$("saveKey").addEventListener("click",async()=>{const key=$("apiKey").value.trim();if(!key){toast("Paste your Gemini API key first");return}localStorage.setItem(KEY,key);resolvedModel="";apiStatus("● CHECKING GEMINI CONNECTION");$("saveKey").disabled=true;try{const model=await resolveGeminiModel(key,true);apiStatus("● CONNECTED — "+model.toUpperCase());toast("Gemini connection verified")}catch(e){apiStatus("● CONNECTION ERROR");toast(e.message)}finally{$("saveKey").disabled=false}});
+$("removeKey").addEventListener("click",()=>{localStorage.removeItem(KEY);resolvedModel="";$("apiKey").value="";apiStatus("● NO KEY CONNECTED");toast("Gemini key removed from this browser")});
+function renderProjects(){const box=$("projectList");box.innerHTML="";if(!projects.length){box.innerHTML='<p class="section-lead">Your vault is empty. Save your first project above.</p>';return}projects.forEach(p=>{const card=document.createElement("article");card.className="project-item";const title=document.createElement("h3");title.textContent=p.title;const body=document.createElement("p");body.textContent=p.body;const del=document.createElement("button");del.className="outline-button";del.textContent="DELETE";del.addEventListener("click",()=>{projects=projects.filter(x=>x.id!==p.id);save(PROJECTS,projects);renderProjects()});card.append(title,body,del);box.append(card)})}
+$("saveProject").addEventListener("click",()=>{const title=$("projectTitle").value.trim(),body=$("projectBody").value.trim();if(!title||!body){toast("Add a project name and some notes first");return}projects.unshift({id:Date.now(),title,body,created:new Date().toISOString()});save(PROJECTS,projects);$("projectTitle").value="";$("projectBody").value="";renderProjects();toast("Saved to Project Vault")});
+$("exportProjects").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(projects,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="42-ai-project-vault.json";a.click();URL.revokeObjectURL(url)});
+$("importProjects").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{const parsed=JSON.parse(await file.text());if(!Array.isArray(parsed))throw new Error();projects=parsed.filter(p=>p&&typeof p.title==="string"&&typeof p.body==="string");save(PROJECTS,projects);renderProjects();toast("Projects imported")}catch{toast("That JSON file is not a valid 42 vault export")}e.target.value=""});
+document.querySelectorAll("[data-plan]").forEach(b=>b.addEventListener("click",()=>{$("paymentPlan").value=b.dataset.plan;showPayment("Selected: "+b.dataset.plan+". Follow the payment instructions below.")}));
+$("paymentPlan").addEventListener("change",()=>$("paymentMessage").textContent="Selected: "+$("paymentPlan").value+". Follow the payment instructions below.");
+$("closeModal").addEventListener("click",()=>$("paymentModal").hidden=true);$("paymentModal").addEventListener("click",e=>{if(e.target===$("paymentModal"))$("paymentModal").hidden=true});
+$("copyNumber").addEventListener("click",async()=>{try{await navigator.clipboard.writeText("263781728008");toast("Payment number copied")}catch{toast("EcoCash number: 263781728008")}});
+$("clearHistory").addEventListener("click",()=>{if(!confirm("Delete all saved chat sessions from this browser?"))return;chats=[];current=null;save(CHATS,chats);$("messages").innerHTML="";$("chatBox").hidden=true;$("welcome").hidden=false;renderHistory();updateUsage();toast("Chat history cleared")});
+function init(){renderHistory();renderProjects();updateUsage();apiStatus();$("currentYear").textContent=new Date().getFullYear()}
 init();
