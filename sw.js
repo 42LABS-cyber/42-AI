@@ -1,5 +1,5 @@
 "use strict";
-const CACHE="42-ai-shell-v2";
+const CACHE="42-ai-shell-v3";
 const SHELL=["/","/index.html","/admin.html","/style.css","/script.js","/admin.js","/favicon.svg","/manifest.webmanifest","/admin.webmanifest"];
 const CDN="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
 self.addEventListener("install",event=>{event.waitUntil((async()=>{const c=await caches.open(CACHE);await Promise.allSettled(SHELL.map(async path=>{const r=await fetch(path,{cache:"reload"});if(r.ok)await c.put(path,r)}));try{const r=await fetch(CDN);if(r.ok)await c.put(CDN,r)}catch{}await self.skipWaiting()})())});
