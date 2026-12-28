@@ -22,7 +22,7 @@ async function restore(){const {data:{session}}=await sb.auth.getSession();if(!s
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("adminInstall").textContent="INSTALL ADMIN APP";});
 window.addEventListener("appinstalled",()=>{installPrompt=null;$("adminInstall").textContent="ADMIN APP INSTALLED";toast("42 Admin installed successfully")});
 $("adminInstall").addEventListener("click",async()=>{if(installPrompt){installPrompt.prompt();const choice=await installPrompt.userChoice;installPrompt=null;if(choice?.outcome==="accepted")toast("Installing 42 Admin…");else toast("Installation was cancelled.")}else{toast("Open this page in Chrome, tap ⋮, then choose Install app or Add to Home screen.") }});
-if("serviceWorker" in navigator)window.addEventListener("load",async()=>{try{await navigator.serviceWorker.register("/sw.js?v=42-admin-pwa-2",{scope:"/"});await navigator.serviceWorker.ready}catch(e){console.error("Admin PWA service worker:",e)}});
+if("serviceWorker" in navigator)window.addEventListener("load",async()=>{try{await navigator.serviceWorker.register("/sw.js?v=42-admin-pwa-3",{scope:"/"});await navigator.serviceWorker.ready}catch(e){console.error("Admin PWA service worker:",e)}});
 restore();sb.auth.onAuthStateChange(()=>setTimeout(restore,0));
 
 // WhatsApp MD bot controls. Credentials are kept in sessionStorage only.
