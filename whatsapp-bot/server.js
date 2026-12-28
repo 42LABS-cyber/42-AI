@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion } from "@whiskeysockets/baileys";
 
-const app=express(); app.use(express.json({limit:"32kb"}));
+const app=express();\nconst origins=new Set(["https://42-ai-admin.vercel.app","https://42-ai.vercel.app"]);\napp.use((req,res,next)=>{const origin=req.headers.origin;if(origin&&origins.has(origin)){res.setHeader("Access-Control-Allow-Origin",origin);res.setHeader("Vary","Origin");res.setHeader("Access-Control-Allow-Headers","Authorization, Content-Type");res.setHeader("Access-Control-Allow-Methods","GET, POST, OPTIONS")}if(req.method==="OPTIONS")return res.sendStatus(204);next()});\napp.use(express.json({limit:"32kb"}));
 const PORT=Number(process.env.PORT||3000), TOKEN=process.env.BOT_CONTROL_TOKEN||"";
 const DATA=process.env.BOT_DATA_DIR||"./auth";
 const log=pino({level:"info"});
